@@ -1,86 +1,83 @@
-// Это реализация клиента. Для него необходимо:
-// - создать файловый дескриптор сокета
-// - подключиться по адресу и прикрепить подключение к сокету
-// - читать/писать данные по сокету
-
-#include <network_common.hpp>
-
 #include <iostream>
-#include <string>
 #include <cstring>
-#include <exception>
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include "protocol.h"
 
-int main()
-{
-    Startup();
+#define SERVER_IP "127.0.0.1"
+#define PORT 8888
 
-    // Создаем файловый дескриптор сокета:
-    // - AF_INET означает "Address Family - internet IPv4"
-    // - SOCK_STREAM - это потоковый сокет, для взаимодействия по сети будет использоваться
-    //                 протокол транспортного уровня TCP (выполняется контроль передачи)
-    // - 0 - протокол выбирается автоматически, однако можно указать что-либо конкретное
-    socket_t sock = socket(AF_INET, SOCK_DGRAM, 0);
-    if (sock == INVALID_SOCKET)
-    {
-        std::cerr << "Error creating socket: " << std::strerror( errno ) << std::endl;
-        return 1;
-    }
-
-    // На этом этапе пользователь вводит адрес сервера, к которому нужно подключиться
-    // Например, 127.0.0.1:25565
-    std::cout << "Enter IP-address to connect to [xxx.xxx.xxx.xxx:ppppp]:" << std::endl;
-
-    std::string line;
-    std::getline(std::cin, line);
-
-    std::string address;
-    short port;
-    try
-    {
-        size_t colon = line.find(':');
-        if (colon == std::string::npos)
-        {
-            throw std::exception{};
+void printBoard(char b[3][3]) {
+    std::cout << "\n  0   1   2\n";
+    for (int i = 0; i < 3; ++i) {
+        std::cout << i << " ";
+        for (int j = 0; j < 3; ++j) {
+            std::cout << b[i][j];
+            if (j < 2) std::cout << " | ";
         }
-        address = line.substr(0, colon);
-        port = static_cast<short>(std::stoi(line.substr(colon + 1)));
+        std::cout << "\n";
+        if (i < 2) std::cout << " ---+---+---\n";
     }
-    catch ( const std::exception& )
-    {
-        // Делаем защиту от дурачка, который неправильно ввел данные
-        std::cerr << "Error occured: wrong IP address format" << std::endl;
-        close(sock); // При любой ошибке и дальше нужно сначала закрыть сокет, а потом выйти
+    std::cout << "\n";
+}
+
+int main() {
+    WSADATA wsaData;
+    if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
+        std::cerr << "WSAStartup failed\n";
         return 1;
     }
 
-    // Этими действиями мы преобразуем введенный адрес к нужному внутреннему представлению
-    sockaddr_in addr{};
-    addr.sin_family = AF_INET;
-    // Обратите внимание на функцию htons - она расшифровывается как
-    // Host TO Network Short - перевести порядок следования байт в числе типа short из хостового в сетевой
-    // Сетевой порядок следования байт - это Big Endian, а на хосте с архитектурой x86 - Little Endian.
-    addr.sin_port = htons(port);
-    inet_pton(AF_INET, address.c_str(), &addr.sin_addr);
+    SOCKET sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (sock == INVALID_SOCKET) {
+        std::cerr << "socket failed: " << WSAGetLastError() << "\n";
+        WSACleanup();
+        return 1;
+    }
 
-    std::cout << "Connected, start writing messages!" << std::endl;
+    sockaddr_in servAddr{};
+    servAddr.sin_family = AF_INET;
+    servAddr.sin_port = htons(PORT);
+    inet_pton(AF_INET, SERVER_IP, &servAddr.sin_addr);
 
-    while (true)
-    {
-        // Вводим значения, пока не отправим Ctrl + D (Ctrl + C) или не введем .exit
-        std::getline(std::cin, line);
-        if (line == ".exit" || std::cin.eof())
-        {
+    ClientPacket joinPkt{MSG_JOIN, 0, 0, 0};
+    sendto(sock, reinterpret_cast<const char*>(&joinPkt), sizeof(joinPkt), 0, reinterpret_cast<const sockaddr*>(&servAddr), sizeof(servAddr));
+
+    int myId = 0;
+
+    while (true) {
+        ServerPacket inPkt{};
+        int len = sizeof(servAddr);
+        int n = recvfrom(sock, reinterpret_cast<char*>(&inPkt), sizeof(inPkt), 0, reinterpret_cast<sockaddr*>(&servAddr), &len);
+        if (n != sizeof(ServerPacket)) continue;
+
+        if (inPkt.status == STATUS_FULL) {
+            std::cout << "[Server]: " << inPkt.message << "\n";
             break;
         }
 
-        // Отправляем данные на сервер с помощью send
-        // В Unix для тех же целей можно использовать write()
-        sendto(sock, line.c_str(), static_cast<netsize_t>(line.size()), 0, reinterpret_cast<sockaddr*>(&addr), sizeof(addr));
+        myId = inPkt.player_id;
+        printBoard(inPkt.board);
+        std::cout << "[Server]: " << inPkt.message << "\n";
+
+        if (inPkt.status == STATUS_WIN || inPkt.status == STATUS_DRAW) {
+            break;
+        }
+
+        if (inPkt.status == STATUS_YOUR_TURN || inPkt.status == STATUS_INVALID_MOVE) {
+            int r, c;
+            std::cout << "Enter row and col (e.g. 1 2): ";
+            if (!(std::cin >> r >> c)) {
+                std::cin.clear();
+                std::cin.ignore(10000, '\n');
+                r = -1; c = -1;
+            }
+            ClientPacket movePkt{MSG_MOVE, myId, r, c};
+            sendto(sock, reinterpret_cast<const char*>(&movePkt), sizeof(movePkt), 0, reinterpret_cast<const sockaddr*>(&servAddr), sizeof(servAddr));
+        }
     }
 
-    // Закрываем сокет, вместе с ним соединение
-    close(sock);
-
-    Cleanup();
+    closesocket(sock);
+    WSACleanup();
     return 0;
 }

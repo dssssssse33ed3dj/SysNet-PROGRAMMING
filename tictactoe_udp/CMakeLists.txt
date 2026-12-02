@@ -1,14 +1,12 @@
-# Подпроект: крестики-нолики по UDP
+cmake_minimum_required(VERSION 3.10)
 project(tictactoe_udp)
 
-add_executable(ttt_server
-    server.cpp
-)
+set(CMAKE_CXX_STANDARD 17)
 
-add_executable(ttt_client
-    client.cpp
-)
+add_executable(tictactoe_server server.cpp)
+add_executable(tictactoe_client client.cpp)
 
-# Клиенту нужен std::thread
-find_package(Threads REQUIRED)
-target_link_libraries(ttt_client PRIVATE Threads::Threads)
+if(WIN32)
+    target_link_libraries(tictactoe_server ws2_32)
+    target_link_libraries(tictactoe_client ws2_32)
+endif()
