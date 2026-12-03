@@ -3,17 +3,15 @@
 // - подключиться по адресу и прикрепить подключение к сокету
 // - читать/писать данные по сокету
 
-#include "Socket.hpp"
+#include "TcpSocket.hpp"
 
 int main() {
     SetConsoleOutputCP(CP_UTF8);
 
-    Socket client;
-    if (client.connectTo("127.0.0.1", 8080)) {
-        client.sendMsg("Привет, сервер!");
-        std::cout << "Ответ сервера: " << client.receiveMsg() << "\n";
-    } else {
-        std::cout << "Не удалось подключиться к серверу!\n";
+    TcpClient client;
+    if (client.connectTo("127.0.0.1", 54000)) {
+        client.sendData("Привет от TcpClient!");
+        std::cout << "Ответ: " << client.receiveString() << "\n";
     }
     return 0;
 }
