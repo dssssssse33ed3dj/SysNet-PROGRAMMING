@@ -20,7 +20,9 @@
 #pragma comment(lib, "ws2_32.lib")
 
 // Определяем нужные типы
-using ssize_t = int;     // В Windows этого типа нет
+#ifdef _MSC_VER
+using ssize_t = int;     // В MSVC этого типа нет, а в MinGW он есть
+#endif  
 using socket_t = SOCKET; // В Windows тип сокета это обычный дескриптор, но размером с указатель
 using netsize_t = int;   // В Windows функции send и receive принимают тип int 
 
