@@ -13,12 +13,13 @@
 --- 
 
 ## Папки с моими заданиями
-* `01_oop_socket/` - 1. ООП-обертка для работы с сокетами (Socket.hpp).
-* `02_rock_paper_scissors/` - 2: игра камень-ножницы-бумага на два подключения.
-* `03_server_chat/` - 3: многопользовательский чат (вывод сообщений на сервере).
-* `04_full_chat/` - 4: многопользовательский чат с рассылкой всем клиентам.
-* `tictactoe_udp/` - Задание с пары 02.12 №1: игра крестики-нолики по протоколу UDP
-* `http_server/` - Задание с пары 02.12 №2: HTTP-сервер для отображения текстовых файлов (.txt и .log).
+* [`01_oop_socket/`](https://github.com/dssssssse33ed3dj/SysNet-PROGRAMMING/tree/master/01_oop_socket) - 1. ООП-обертка для работы с сокетами (Socket.hpp).
+* [`02_rock_paper_scissors/`](https://github.com/dssssssse33ed3dj/SysNet-PROGRAMMING/tree/master/02_rock_paper_scissors) - 2: игра камень-ножницы-бумага на два подключения.
+* [`03_server_chat/`](https://github.com/dssssssse33ed3dj/SysNet-PROGRAMMING/tree/master/03_server_chat) - 3: многопользовательский чат (вывод сообщений на сервере).
+* [`04_full_chat/`](https://github.com/dssssssse33ed3dj/SysNet-PROGRAMMING/tree/master/04_full_chat) - 4: многопользовательский чат с рассылкой всем клиентам.
+* [`tictactoe_udp/`](https://github.com/dssssssse33ed3dj/SysNet-PROGRAMMING/tree/master/tictactoe_udp) - Задание с пары 02.12 №1: игра крестики-нолики по протоколу UDP
+* [`http_server/`](https://github.com/dssssssse33ed3dj/SysNet-PROGRAMMING/tree/master/http_server) - Задание с пары 02.12 №2: HTTP-сервер для отображения текстовых файлов (.txt и .log).
+
 ---
 ## Системное программирование
 
