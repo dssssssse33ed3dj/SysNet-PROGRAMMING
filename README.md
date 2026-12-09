@@ -19,7 +19,7 @@
 * [`04_full_chat/`](https://github.com/dssssssse33ed3dj/SysNet-PROGRAMMING/tree/master/04_full_chat) - 4: многопользовательский чат с рассылкой всем клиентам.
 * [`tictactoe_udp/`](https://github.com/dssssssse33ed3dj/SysNet-PROGRAMMING/tree/master/tictactoe_udp) - Задание с пары 02.12 №1: игра крестики-нолики по протоколу UDP
 * [`http_server/`](https://github.com/dssssssse33ed3dj/SysNet-PROGRAMMING/tree/master/http_server) - Задание с пары 02.12 №2: HTTP-сервер для отображения текстовых файлов (.txt и .log).
-
+* [`tftp_server/`](https://github.com/dssssssse33ed3dj/SysNet-PROGRAMMING/tree/master/tftp_server) - Задание с пары 09.12 №3: TFTP-сервер с поддержкой записи файлов на сервер (обработка команды WRQ).
 ---
 ## Системное программирование
 
